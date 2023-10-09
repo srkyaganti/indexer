@@ -1,0 +1,4 @@
+export enum AwsSqsResources {
+  EVENT_PROCESSING = 'EVENT_PROCESSING',
+  COINSHIFT_CORE = 'COINSHIFT_CORE'
+}
