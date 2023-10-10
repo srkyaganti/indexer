@@ -3,6 +3,7 @@ import chunk from 'lodash/chunk'
 import { logger } from '../logger'
 import { config } from '../../config'
 import { v4 as uuidv4 } from 'uuid'
+import {type SendMessageBatchRequestEntry} from "@aws-sdk/client-sqs/dist-types/models/models_0";
 
 const sqsClient = new SQSClient({
   region: config.aws.region,
@@ -12,10 +13,11 @@ const sqsClient = new SQSClient({
   }
 })
 
-export const sendMessagesToQueue = async (queueUrl: string, messages: any[]): Promise<void> => {
-  const entries = messages.map((message) => ({
+export const sendMessagesToQueue = async (queueUrl: string, messages: any[], delayInMs: number = 0): Promise<void> => {
+  const entries: SendMessageBatchRequestEntry[] = messages.map((message) => ({
     Id: uuidv4(),
-    MessageBody: JSON.stringify(message)
+    MessageBody: JSON.stringify(message),
+    DelaySeconds: Math.floor(delayInMs / 1000)
   }))
 
   const chunkedEntries = chunk(entries, 10)

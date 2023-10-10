@@ -17,16 +17,16 @@ export const subscribeToAppEvent = (eventName: string, callbackFn: (data: any) =
   eventCallbackFns.get(eventName)?.push(callbackFn)
 }
 
-export const publishAppEvent = async (eventName: AppEvents, data: any): Promise<void> => {
+export const publishAppEvent = async (eventName: AppEvents, data: any, delayInMs: number = 0): Promise<void> => {
   logger.info(`Publishing app event: ${eventName}`)
-  await sendMessagesToQueue(QUEUE_URL, [{ eventName, data }])
+  await sendMessagesToQueue(QUEUE_URL, [{ eventName, data }], delayInMs)
 }
 
-export const batchPublishAppEvent = async (eventName: AppEvents, data: any[]): Promise<void> => {
-  logger.info(`Publishing app event: ${eventName}`)
-  const messages = data.map((item) => ({ eventName, data: item }))
-  await sendMessagesToQueue(QUEUE_URL, messages)
-}
+// export const batchPublishAppEvent = async (eventName: AppEvents, data: any[]): Promise<void> => {
+//   logger.info(`Publishing app event: ${eventName}`)
+//   const messages = data.map((item) => ({ eventName, data: item }))
+//   await sendMessagesToQueue(QUEUE_URL, messages)
+// }
 
 export const processAppEvent = async ({ eventName, data }: { eventName: string; data: any }): Promise<void> => {
   logger.info(`Processing app event: ${eventName} for data: ${JSON.stringify(data)}`)

@@ -5,6 +5,7 @@ import { publishAppEvent } from '../../commons/eventService'
 import { AppEvents } from '../../enums/events'
 import { ServiceNames } from '../../enums/services'
 import { hydrateAccounts } from '../accountService'
+// import {sendMessagesToQueue} from "../../commons/aws/sqs";
 
 export const createIndexingRequest = async (networkId: string, address: string): Promise<void> => {
   const url = `${config.serviceConfig[ServiceNames.BLOCK_EXPLORER_GATEWAY].baseUrl}/api/v1/rpc/${networkId}`
@@ -43,6 +44,6 @@ export const createIndexingRequest = async (networkId: string, address: string):
       address,
       startBlock: '0',
       endBlock: blockNumber
-    })
+    }),
   ])
 }

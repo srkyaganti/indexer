@@ -1,6 +1,6 @@
 import { getWebhookEvent } from '../../repositories/webhookevents'
-import { logger } from '../../commons/logger'
-import { type ITransactionReceiptLog } from '../../interfaces/transactionLog'
+// import { logger } from '../../commons/logger'
+// import { type ITransactionReceiptLog } from '../../interfaces/transactionLog'
 import {
   ERC1155_APPROVE_FOR_ALL,
   ERC1155_TRANSFER_BATCH,
@@ -17,7 +17,7 @@ import {
   SAFE_MODULE_EXECUTION_SUCCESS
 } from '../../constants/events'
 import { accountExists } from '../accountService'
-import { tokenExists } from '../tokenService'
+// import { tokenExists } from '../tokenService'
 import { sendMessagesToQueue } from '../../commons/aws/sqs'
 import { config } from '../../config'
 
@@ -26,35 +26,35 @@ interface IWebhookEventMinified {
   transactionHash: string
 }
 
-const matchTransactionLog = (networkId: string, log: ITransactionReceiptLog): boolean => {
-  switch (log.topics[0]) {
-    case SAFE_MODULE_EXECUTION_SUCCESS:
-    case SAFE_MODULE_EXECUTION_FAILURE:
-    case SAFE_EXECUTION_SUCCESS:
-    case SAFE_EXECUTION_FAILURE:
-    case SAFE_ETH_RECEIVED:
-      return accountExists(networkId, log.address)
-    case ERC20_APPROVE:
-      return tokenExists(networkId, log.address) && accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-    case ERC20_TRANSFER:
-      return (
-        tokenExists(networkId, log.address) &&
-        (accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`))
-      )
-    case ERC721_TRANSFER:
-      return accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`)
-    case ERC721_APPROVE:
-    case ERC721_APPROVE_FOR_ALL:
-      return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-    case ERC1155_TRANSFER_SINGLE:
-    case ERC1155_TRANSFER_BATCH:
-      return accountExists(networkId, `0x${log.topics[2].slice(-40)}`) || accountExists(networkId, `0x${log.topics[3].slice(-40)}`)
-    case ERC1155_APPROVE_FOR_ALL:
-      return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-    default:
-      return false
-  }
-}
+// const matchTransactionLog = (networkId: string, log: ITransactionReceiptLog): boolean => {
+//   switch (log.topics[0]) {
+//     case SAFE_MODULE_EXECUTION_SUCCESS:
+//     case SAFE_MODULE_EXECUTION_FAILURE:
+//     case SAFE_EXECUTION_SUCCESS:
+//     case SAFE_EXECUTION_FAILURE:
+//     case SAFE_ETH_RECEIVED:
+//       return accountExists(networkId, log.address)
+//     case ERC20_APPROVE:
+//       return tokenExists(networkId, log.address) && accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
+//     case ERC20_TRANSFER:
+//       return (
+//         tokenExists(networkId, log.address) &&
+//         (accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`))
+//       )
+//     case ERC721_TRANSFER:
+//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`)
+//     case ERC721_APPROVE:
+//     case ERC721_APPROVE_FOR_ALL:
+//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
+//     case ERC1155_TRANSFER_SINGLE:
+//     case ERC1155_TRANSFER_BATCH:
+//       return accountExists(networkId, `0x${log.topics[2].slice(-40)}`) || accountExists(networkId, `0x${log.topics[3].slice(-40)}`)
+//     case ERC1155_APPROVE_FOR_ALL:
+//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
+//     default:
+//       return false
+//   }
+// }
 
 export const processWebhookItems = async (request: IWebhookEventMinified): Promise<void> => {
   const { networkId, transactionHash } = request
@@ -64,10 +64,10 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
 
   const { receipt } = event
 
-  if (!receipt.logs.some((log) => matchTransactionLog(networkId, log))) {
-    logger.info(`Webhook request for network ${networkId} and transaction ${transactionHash} is not eligible. Skipping...`)
-    return
-  }
+  // if (!receipt.logs.some((log) => matchTransactionLog(networkId, log))) {
+  //   logger.info(`Webhook request for network ${networkId} and transaction ${transactionHash} is not eligible. Skipping...`)
+  //   return
+  // }
 
   const accountsInvolved = new Set<string>()
   receipt.logs.forEach((log) => {
@@ -76,6 +76,7 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
       case SAFE_MODULE_EXECUTION_FAILURE:
       case SAFE_EXECUTION_SUCCESS:
       case SAFE_EXECUTION_FAILURE:
+      case SAFE_ETH_RECEIVED:
         accountsInvolved.add(log.address)
         break
       case ERC20_APPROVE:
@@ -104,8 +105,7 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
     }
   })
 
-  // const eligibleAccounts = Array.from(accountsInvolved).filter((account) => accountExists(networkId, account))
-  const eligibleAccounts = Array.from(accountsInvolved)
+  const eligibleAccounts = Array.from(accountsInvolved).filter((account) => accountExists(networkId, account))
 
   const messages = eligibleAccounts.map((account) => ({
     chainId: networkId,
