@@ -1,8 +1,4 @@
-import { type ITransactionReceipt } from '../../interfaces/transactionReceipt'
-import { addWebhookEvents, getWebhookEvent } from '../../repositories/webhookevents'
-import { type IWebhookEvent } from '../../interfaces/webhookEvent'
-import { batchPublishAppEvent } from '../../commons/eventService'
-import { AppEvents } from '../../enums/events'
+import { getWebhookEvent } from '../../repositories/webhookevents'
 import { logger } from '../../commons/logger'
 import { type ITransactionReceiptLog } from '../../interfaces/transactionLog'
 import {
@@ -60,35 +56,6 @@ const matchTransactionLog = (networkId: string, log: ITransactionReceiptLog): bo
   }
 }
 
-const filterWebhookRequests = (networkId: string, request: ITransactionReceipt[]): ITransactionReceipt[] => {
-  return request.filter((item) => item.logs.some((log) => matchTransactionLog(networkId, log)))
-}
-
-export const consumeWebhookRequests = async (networkId: string, request: ITransactionReceipt[]): Promise<void> => {
-  // TODO: only unnecessary fields in receipts
-
-  logger.info(`Received ${request.length} webhook requests for network ${networkId}`)
-  request = filterWebhookRequests(networkId, request)
-  logger.info(`Only ${request.length} webhook requests are eligible for network ${networkId}`)
-
-  if (request.length === 0) {
-    logger.info(`No webhook requests are eligible for network ${networkId}. Skipping...`)
-    return
-  }
-
-  const items: IWebhookEvent[] = request.map((receipt) => ({
-    networkId,
-    transactionHash: receipt.transactionHash,
-    receipt
-  }))
-
-  // save to keyspace
-  await addWebhookEvents(items)
-
-  const eventItems: IWebhookEventMinified[] = items.map((item) => ({ networkId: item.networkId, transactionHash: item.transactionHash }))
-  await batchPublishAppEvent(AppEvents.WEBHOOK_EVENTS, eventItems)
-}
-
 export const processWebhookItems = async (request: IWebhookEventMinified): Promise<void> => {
   const { networkId, transactionHash } = request
 
@@ -97,9 +64,10 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
 
   const { receipt } = event
 
-  logger.info({
-    receipt
-  })
+  if (!receipt.logs.some((log) => matchTransactionLog(networkId, log))) {
+    logger.info(`Webhook request for network ${networkId} and transaction ${transactionHash} is not eligible. Skipping...`)
+    return
+  }
 
   const accountsInvolved = new Set<string>()
   receipt.logs.forEach((log) => {

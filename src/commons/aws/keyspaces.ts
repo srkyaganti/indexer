@@ -15,7 +15,7 @@ export const getClient = (input: IKeyspacesConfig): Client => {
   }
 
   return new cassandra.Client({
-    queryOptions: { consistency: cassandra.types.consistencies.localQuorum },
+    queryOptions: { consistency: cassandra.types.consistencies.localOne },
     contactPoints: [host],
     localDataCenter: config.aws.region,
     authProvider: auth,

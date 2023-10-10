@@ -8,7 +8,7 @@ export const createDestination = async (networkId: string): Promise<string> => {
     URL,
     {
       name: `indexer-${config.env}-${networkId}`,
-      to_url: `${config.serviceUrl}/api/v1/webhooks/quicknode/${networkId}`,
+      to_url: `${config.webhookBaseUrl}/api/v1/${networkId}`,
       webhook_type: 'POST',
       service: 'webhook',
       payload_type: 5

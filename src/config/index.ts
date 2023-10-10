@@ -26,7 +26,7 @@ export interface IKeyspacesConfig {
 export interface AppConfig {
   env: Environments
   port: number
-  serviceUrl: string
+  webhookBaseUrl: string
   networkIds: string[]
   serviceConfig: Record<ServiceNames, IServiceConfig>
   quickNode: {
@@ -54,7 +54,7 @@ const requiredArg = (name: string, value: string | undefined): string => {
 export const config: AppConfig = {
   env: requiredArg('ENV', process.env.ENV) as Environments,
   port: parseInt(requiredArg('PORT', process.env.PORT), 10),
-  serviceUrl: requiredArg('SERVICE_URL', process.env.SERVICE_URL),
+  webhookBaseUrl: requiredArg('SERVICE_URL', process.env.SERVICE_URL),
   networkIds: ['1', '10', '56', '100', '137', '42161', '43114'],
   quickNode: {
     apiKey: requiredArg('QUICKNODE_API_KEY', process.env.QUICKNODE_API_KEY)
