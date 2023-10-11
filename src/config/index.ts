@@ -4,6 +4,7 @@ import { type AwsSqsResources } from '../enums/awsSqsResources'
 import { ServiceNames } from '../enums/services'
 import { AwsDynamodbResources } from '../enums/awsDynamodbResources'
 import { AwsKeyspacesResources } from '../enums/awsKeyspacesResources'
+import { Networks } from '../enums/networks'
 
 configDotenv()
 
@@ -27,7 +28,7 @@ export interface AppConfig {
   env: Environments
   port: number
   webhookBaseUrl: string
-  networkIds: string[]
+  networkIds: Record<Networks, string>
   serviceConfig: Record<ServiceNames, IServiceConfig>
   quickNode: {
     apiKey: string
@@ -55,7 +56,17 @@ export const config: AppConfig = {
   env: requiredArg('ENV', process.env.ENV) as Environments,
   port: parseInt(requiredArg('PORT', process.env.PORT), 10),
   webhookBaseUrl: requiredArg('SERVICE_URL', process.env.SERVICE_URL),
-  networkIds: ['1', '10', '56', '100', '137', '42161', '43114'],
+  networkIds: {
+    [Networks.MAINNET]: '1',
+    [Networks.OPTIMISM]: '10',
+    [Networks.BNB_SMART_CHAIN]: '56',
+    [Networks.GNOSIS_CHAIN]: '100',
+    [Networks.POLYGON]: '137',
+    [Networks.POLYGON_ZKEVM]: '1101',
+    [Networks.BASE]: '8453',
+    [Networks.ARBITRUM]: '42161',
+    [Networks.AVALANCHE]: '43114'
+  },
   quickNode: {
     apiKey: requiredArg('QUICKNODE_API_KEY', process.env.QUICKNODE_API_KEY)
   },

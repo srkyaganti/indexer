@@ -47,7 +47,7 @@ export const hydrateWebhooks = async (): Promise<void> => {
   const networkNotifications = keyBy(notifications, 'networkId')
 
   // create new destinations if not exists
-  for (const networkId of config.networkIds) {
+  for (const networkId of Object.values(config.networkIds)) {
     if (networkDestinations[networkId] === undefined) {
       const destinationId = await quickNodeAccessor.createDestination(networkId)
       networkDestinations[networkId] = {
@@ -59,7 +59,7 @@ export const hydrateWebhooks = async (): Promise<void> => {
     }
   }
 
-  for (const networkId of config.networkIds) {
+  for (const networkId of Object.values(config.networkIds)) {
     const notification = networkNotifications[networkId]
     if (notification === undefined) {
       const quickNodeId = await quickNodeAccessor.createNotification({
