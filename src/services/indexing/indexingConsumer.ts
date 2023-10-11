@@ -9,11 +9,11 @@ const TEN_MINUTES = 600000
 const MAX_BLOCK_NUMBER = Number.MAX_SAFE_INTEGER.toString(10)
 
 export const createIndexingRequest = async (networkId: string, address: string): Promise<void> => {
-  const url = `${config.serviceConfig[ServiceNames.BLOCK_EXPLORER_GATEWAY].baseUrl}/api/v1/rpc/${networkId}`
+  const url = `${config.serviceConfig[ServiceNames.RPC_GATEWAY].baseUrl}/api/v1/rpc/${networkId}`
   const web3Provider = new Web3HttpProvider(url, {
     providerOptions: {
       headers: {
-        Authorization: config.serviceConfig[ServiceNames.BLOCK_EXPLORER_GATEWAY].authConfig?.token ?? ''
+        Authorization: config.serviceConfig[ServiceNames.RPC_GATEWAY].authConfig?.token ?? ''
       }
     }
   })
