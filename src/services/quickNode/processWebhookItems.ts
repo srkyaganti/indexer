@@ -26,36 +26,6 @@ interface IWebhookEventMinified {
   transactionHash: string
 }
 
-// const matchTransactionLog = (networkId: string, log: ITransactionReceiptLog): boolean => {
-//   switch (log.topics[0]) {
-//     case SAFE_MODULE_EXECUTION_SUCCESS:
-//     case SAFE_MODULE_EXECUTION_FAILURE:
-//     case SAFE_EXECUTION_SUCCESS:
-//     case SAFE_EXECUTION_FAILURE:
-//     case SAFE_ETH_RECEIVED:
-//       return accountExists(networkId, log.address)
-//     case ERC20_APPROVE:
-//       return tokenExists(networkId, log.address) && accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-//     case ERC20_TRANSFER:
-//       return (
-//         tokenExists(networkId, log.address) &&
-//         (accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`))
-//       )
-//     case ERC721_TRANSFER:
-//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`) || accountExists(networkId, `0x${log.topics[2].slice(-40)}`)
-//     case ERC721_APPROVE:
-//     case ERC721_APPROVE_FOR_ALL:
-//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-//     case ERC1155_TRANSFER_SINGLE:
-//     case ERC1155_TRANSFER_BATCH:
-//       return accountExists(networkId, `0x${log.topics[2].slice(-40)}`) || accountExists(networkId, `0x${log.topics[3].slice(-40)}`)
-//     case ERC1155_APPROVE_FOR_ALL:
-//       return accountExists(networkId, `0x${log.topics[1].slice(-40)}`)
-//     default:
-//       return false
-//   }
-// }
-
 export const processWebhookItems = async (request: IWebhookEventMinified): Promise<void> => {
   const { networkId, transactionHash } = request
 
@@ -63,11 +33,6 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
   const event = await getWebhookEvent(networkId, transactionHash)
 
   const { receipt } = event
-
-  // if (!receipt.logs.some((log) => matchTransactionLog(networkId, log))) {
-  //   logger.info(`Webhook request for network ${networkId} and transaction ${transactionHash} is not eligible. Skipping...`)
-  //   return
-  // }
 
   const accountsInvolved = new Set<string>()
   receipt.logs.forEach((log) => {
@@ -80,27 +45,20 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
         accountsInvolved.add(log.address)
         break
       case ERC20_APPROVE:
+      case ERC721_APPROVE:
+      case ERC721_APPROVE_FOR_ALL:
+      case ERC1155_APPROVE_FOR_ALL:
         accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
         break
       case ERC20_TRANSFER:
-        accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
-        accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
-        break
       case ERC721_TRANSFER:
         accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
         accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
-        break
-      case ERC721_APPROVE:
-      case ERC721_APPROVE_FOR_ALL:
-        accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
         break
       case ERC1155_TRANSFER_SINGLE:
       case ERC1155_TRANSFER_BATCH:
         accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
         accountsInvolved.add(`0x${log.topics[3].slice(-40)}`)
-        break
-      case ERC1155_APPROVE_FOR_ALL:
-        accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
         break
     }
   })
