@@ -20,8 +20,6 @@ import {
   SAFE_MODULE_EXECUTION_FAILURE,
   SAFE_MODULE_EXECUTION_SUCCESS
 } from '../../constants/events'
-// import { deleteDestination } from '../../accessors/quickNode/destinations'
-// import { deleteNotification } from '../../accessors/quickNode/notifications'
 
 const EXPRESSION = `(tx_logs_topic0=='${SAFE_EXECUTION_SUCCESS}')||(tx_logs_topic0=='${SAFE_EXECUTION_FAILURE}')||(tx_logs_topic0=='${SAFE_MODULE_EXECUTION_SUCCESS}')||(tx_logs_topic0=='${SAFE_MODULE_EXECUTION_FAILURE}')||(tx_logs_topic0=='${ERC20_TRANSFER}')||(tx_logs_topic0=='${ERC20_APPROVE}')||(tx_logs_topic0=='${ERC721_TRANSFER}')||(tx_logs_topic0=='${ERC721_APPROVE}')||(tx_logs_topic0=='${ERC721_APPROVE_FOR_ALL}')||(tx_logs_topic0=='${ERC1155_TRANSFER_SINGLE}')||(tx_logs_topic0=='${ERC1155_TRANSFER_BATCH}')||(tx_logs_topic0=='${ERC1155_APPROVE_FOR_ALL}')||(tx_logs_topic0=='${SAFE_ETH_RECEIVED}')`
 const ENCODED_EXPRESSION = btoa(EXPRESSION)
@@ -29,19 +27,6 @@ const ENCODED_EXPRESSION = btoa(EXPRESSION)
 export const hydrateWebhooks = async (): Promise<void> => {
   logger.info('Initializing webhooks')
   const [destinations, notifications] = await Promise.all([getAllDestinations(), getAllNotifications()])
-
-  // await Promise.all(
-  //   notifications.map(async (notification) => {
-  //     await deleteNotification(notification.quickNodeId)
-  //   })
-  // )
-  // await Promise.all(
-  //   destinations.map(async (destination) => {
-  //     await deleteDestination(destination.quickNodeId)
-  //   })
-  // )
-  // logger.info('Deleted old webhooks')
-  // process.exit(1)
 
   const networkDestinations = keyBy(destinations, 'networkId')
   const networkNotifications = keyBy(notifications, 'networkId')

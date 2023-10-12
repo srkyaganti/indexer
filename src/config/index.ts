@@ -55,7 +55,7 @@ const requiredArg = (name: string, value: string | undefined): string => {
 export const config: AppConfig = {
   env: requiredArg('ENV', process.env.ENV) as Environments,
   port: parseInt(requiredArg('PORT', process.env.PORT), 10),
-  webhookBaseUrl: requiredArg('SERVICE_URL', process.env.SERVICE_URL),
+  webhookBaseUrl: requiredArg('WEBHOOK_BASE_URL', process.env.WEBHOOK_BASE_URL),
   networkIds: {
     [Networks.MAINNET]: '1',
     [Networks.OPTIMISM]: '10',
