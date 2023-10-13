@@ -22,4 +22,4 @@ WORKDIR /usr/src/app
 
 EXPOSE 3030
 
-CMD ["dist/src/index.js"]
+CMD ["dist/index.js"]

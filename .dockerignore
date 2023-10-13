@@ -4,7 +4,10 @@ docker-compose.yml
 
 .git
 .gitignore
+.github
 
 node_modules
 .env
-dist/
+.env.example
+dist
+.idea
