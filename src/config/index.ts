@@ -75,8 +75,6 @@ export const config: AppConfig = {
       baseUrl: requiredArg('COINSHIFT_CORE_BASE_URL', process.env.COINSHIFT_CORE_BASE_URL),
       authConfig: {
         token: requiredArg('COINSHIFT_CORE_AUTH_TOKEN', process.env.COINSHIFT_CORE_AUTH_TOKEN),
-        xClientId: requiredArg('COINSHIFT_CORE_X_CLIENT_ID', process.env.COINSHIFT_CORE_X_CLIENT_ID),
-        xClientSecret: requiredArg('COINSHIFT_CORE_X_CLIENT_SECRET', process.env.COINSHIFT_CORE_X_CLIENT_SECRET)
       }
     },
     [ServiceNames.RPC_GATEWAY]: {
