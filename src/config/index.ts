@@ -28,6 +28,7 @@ export interface AppConfig {
   env: Environments
   port: number
   webhookBaseUrl: string
+  depthIndexStopLimit: number
   networkIds: Record<Networks, string>
   serviceConfig: Record<ServiceNames, IServiceConfig>
   quickNode: {
@@ -56,6 +57,7 @@ export const config: AppConfig = {
   env: requiredArg('ENV', process.env.ENV) as Environments,
   port: parseInt(requiredArg('PORT', process.env.PORT), 10),
   webhookBaseUrl: requiredArg('WEBHOOK_BASE_URL', process.env.WEBHOOK_BASE_URL),
+  depthIndexStopLimit: parseInt(requiredArg('DEPTH_INDEX_STOP_LIMIT', process.env.DEPTH_INDEX_STOP_LIMIT), 10),
   networkIds: {
     [Networks.MAINNET]: '1',
     [Networks.OPTIMISM]: '10',

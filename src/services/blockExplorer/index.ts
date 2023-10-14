@@ -23,13 +23,18 @@ export interface ITxItem {
   blockNumber: string
 }
 
-const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEvents): Promise<void> => {
+const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEvents, depthIndex: number): Promise<void> => {
   try {
+    if (depthIndex > config.depthIndexStopLimit) {
+      return;
+    }
+
+    const { networkId, address, startBlock, endBlock } = request
     const response = await blockExplorerAccessor.call<IBlockExplorerResponse<ITxItem>>({
-      networkId: request.networkId,
-      address: request.address,
-      startBlock: request.startBlock,
-      endBlock: request.endBlock,
+      networkId,
+      address,
+      startBlock,
+      endBlock,
       module: 'account',
       action,
       sort: 'desc'
@@ -43,14 +48,22 @@ const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEve
     }))
 
     await sendMessagesToQueue(config.aws.resources.sqs.COINSHIFT_CORE, items)
+
+    if (depthIndex + 1 >= config.depthIndexStopLimit) {
+      return;
+    }
+
     if (items.length === 10_000) {
       // there might be more transactions
-      const endBlock = parseInt(response.result[response.result.length - 1].blockNumber, 10)
+      const newEndBlock = parseInt(response.result[response.result.length - 1].blockNumber, 10)
       await publishAppEvent(event, {
-        networkId: request.networkId,
-        address: request.address,
-        startBlock: '0',
-        endBlock
+        request: {
+          networkId,
+          address,
+          startBlock,
+          endBlock: newEndBlock
+        },
+        depthIndex: depthIndex + 1
       })
     }
   } catch (error) {
@@ -59,22 +72,27 @@ const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEve
   }
 }
 
-export const getNormalTxs = async (request: IGetTxsRequest): Promise<void> => {
-  await baseGetTxs(request, 'txlist', AppEvents.BLOCK_EXPLORER_NORMAL_TXS)
+interface IRequest {
+  request: IGetTxsRequest
+  depthIndex: number
 }
 
-export const getInternalTxs = async (request: IGetTxsRequest): Promise<void> => {
-  await baseGetTxs(request, 'txlistinternal', AppEvents.BLOCK_EXPLORER_INTERNAL_TXS)
+export const getNormalTxs = async ({ request, depthIndex }: IRequest): Promise<void> => {
+  await baseGetTxs(request, 'txlist', AppEvents.BLOCK_EXPLORER_NORMAL_TXS, depthIndex)
 }
 
-export const getErc20Transfers = async (request: IGetTxsRequest): Promise<void> => {
-  await baseGetTxs(request, 'tokentx', AppEvents.BLOCK_EXPLORER_ERC20_TRANSFERS)
+export const getInternalTxs = async ({ request, depthIndex }: IRequest): Promise<void> => {
+  await baseGetTxs(request, 'txlistinternal', AppEvents.BLOCK_EXPLORER_INTERNAL_TXS, depthIndex)
 }
 
-export const getErc721Transfers = async (request: IGetTxsRequest): Promise<void> => {
-  await baseGetTxs(request, 'tokennfttx', AppEvents.BLOCK_EXPLORER_ERC721_TRANSFERS)
+export const getErc20Transfers = async ({ request, depthIndex }: IRequest): Promise<void> => {
+  await baseGetTxs(request, 'tokentx', AppEvents.BLOCK_EXPLORER_ERC20_TRANSFERS, depthIndex)
 }
 
-export const getErc1155Transfers = async (request: IGetTxsRequest): Promise<void> => {
-  await baseGetTxs(request, 'token1155tx', AppEvents.BLOCK_EXPLORER_ERC1155_TRANSFERS)
+export const getErc721Transfers = async ({ request, depthIndex }: IRequest): Promise<void> => {
+  await baseGetTxs(request, 'tokennfttx', AppEvents.BLOCK_EXPLORER_ERC721_TRANSFERS, depthIndex)
+}
+
+export const getErc1155Transfers = async ({ request, depthIndex }: IRequest): Promise<void> => {
+  await baseGetTxs(request, 'token1155tx', AppEvents.BLOCK_EXPLORER_ERC1155_TRANSFERS, depthIndex)
 }
