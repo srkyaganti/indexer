@@ -28,6 +28,7 @@ const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEve
     if (depthIndex > config.depthIndexStopLimit) {
       return;
     }
+    logger.info(`Getting ${action} for ${request.address} on ${request.networkId} from ${request.startBlock} to ${request.endBlock}`)
 
     const { networkId, address, startBlock, endBlock } = request
     const response = await blockExplorerAccessor.call<IBlockExplorerResponse<ITxItem>>({
@@ -39,6 +40,7 @@ const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEve
       action,
       sort: 'desc'
     })
+    logger.info(`Got ${response.result.length} ${action} for ${request.address} on ${request.networkId} from ${request.startBlock} to ${request.endBlock}`)
 
     const items = response.result.map((item) => ({
       address: request.address,
@@ -48,6 +50,7 @@ const baseGetTxs = async (request: IGetTxsRequest, action: string, event: AppEve
     }))
 
     await sendMessagesToQueue(config.aws.resources.sqs.COINSHIFT_CORE, items)
+    logger.info(`Sent ${items.length} ${action} for ${request.address} on ${request.networkId} from ${request.startBlock} to ${request.endBlock}`)
 
     if (depthIndex + 1 >= config.depthIndexStopLimit) {
       return;
