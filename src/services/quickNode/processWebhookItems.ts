@@ -20,6 +20,7 @@ import { accountExists } from '../accountService'
 // import { tokenExists } from '../tokenService'
 import { sendMessagesToQueue } from '../../commons/aws/sqs'
 import { config } from '../../config'
+import { logger } from '../../commons/logger'
 
 interface IWebhookEventMinified {
   networkId: string
@@ -27,50 +28,55 @@ interface IWebhookEventMinified {
 }
 
 export const processWebhookItems = async (request: IWebhookEventMinified): Promise<void> => {
-  const { networkId, transactionHash } = request
+  try {
+    const { networkId, transactionHash } = request
 
-  // get from keyspace
-  const event = await getWebhookEvent(networkId, transactionHash)
+    // get from keyspace
+    const event = await getWebhookEvent(networkId, transactionHash)
 
-  const { receipt } = event
+    const { receipt } = event
 
-  const accountsInvolved = new Set<string>()
-  receipt.logs.forEach((log) => {
-    switch (log.topics[0]) {
-      case SAFE_MODULE_EXECUTION_SUCCESS:
-      case SAFE_MODULE_EXECUTION_FAILURE:
-      case SAFE_EXECUTION_SUCCESS:
-      case SAFE_EXECUTION_FAILURE:
-      case SAFE_ETH_RECEIVED:
-        accountsInvolved.add(log.address)
-        break
-      case ERC20_APPROVE:
-      case ERC721_APPROVE:
-      case ERC721_APPROVE_FOR_ALL:
-      case ERC1155_APPROVE_FOR_ALL:
-        accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
-        break
-      case ERC20_TRANSFER:
-      case ERC721_TRANSFER:
-        accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
-        accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
-        break
-      case ERC1155_TRANSFER_SINGLE:
-      case ERC1155_TRANSFER_BATCH:
-        accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
-        accountsInvolved.add(`0x${log.topics[3].slice(-40)}`)
-        break
-    }
-  })
+    const accountsInvolved = new Set<string>()
+    receipt.logs.forEach((log) => {
+      switch (log.topics[0]) {
+        case SAFE_MODULE_EXECUTION_SUCCESS:
+        case SAFE_MODULE_EXECUTION_FAILURE:
+        case SAFE_EXECUTION_SUCCESS:
+        case SAFE_EXECUTION_FAILURE:
+        case SAFE_ETH_RECEIVED:
+          accountsInvolved.add(log.address)
+          break
+        case ERC20_APPROVE:
+        case ERC721_APPROVE:
+        case ERC721_APPROVE_FOR_ALL:
+        case ERC1155_APPROVE_FOR_ALL:
+          accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
+          break
+        case ERC20_TRANSFER:
+        case ERC721_TRANSFER:
+          accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
+          accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
+          break
+        case ERC1155_TRANSFER_SINGLE:
+        case ERC1155_TRANSFER_BATCH:
+          accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
+          accountsInvolved.add(`0x${log.topics[3].slice(-40)}`)
+          break
+      }
+    })
 
-  const eligibleAccounts = Array.from(accountsInvolved).filter((account) => accountExists(networkId, account))
+    const eligibleAccounts = Array.from(accountsInvolved).filter((account) => accountExists(networkId, account))
 
-  const messages = eligibleAccounts.map((account) => ({
-    chainId: networkId,
-    address: account,
-    type: 'INCOMING_TOKEN',
-    txHash: receipt.transactionHash
-  }))
+    const messages = eligibleAccounts.map((account) => ({
+      chainId: networkId,
+      address: account,
+      type: 'INCOMING_TOKEN',
+      txHash: receipt.transactionHash
+    }))
 
-  await sendMessagesToQueue(config.aws.resources.sqs.COINSHIFT_CORE, messages)
+    await sendMessagesToQueue(config.aws.resources.sqs.COINSHIFT_CORE, messages)
+  } catch (error) {
+    logger.error(error)
+    throw error
+  }
 }
