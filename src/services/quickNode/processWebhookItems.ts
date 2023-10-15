@@ -50,15 +50,24 @@ export const processWebhookItems = async (request: IWebhookEventMinified): Promi
         case ERC721_APPROVE:
         case ERC721_APPROVE_FOR_ALL:
         case ERC1155_APPROVE_FOR_ALL:
+          if (log.topics.length < 2) {
+            break
+          }
           accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
           break
         case ERC20_TRANSFER:
         case ERC721_TRANSFER:
+          if (log.topics.length < 3) {
+            break
+          }
           accountsInvolved.add(`0x${log.topics[1].slice(-40)}`)
           accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
           break
         case ERC1155_TRANSFER_SINGLE:
         case ERC1155_TRANSFER_BATCH:
+          if (log.topics.length < 4) {
+            break
+          }
           accountsInvolved.add(`0x${log.topics[2].slice(-40)}`)
           accountsInvolved.add(`0x${log.topics[3].slice(-40)}`)
           break
