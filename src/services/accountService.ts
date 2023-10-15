@@ -31,5 +31,5 @@ export const hydrateAccounts = async (): Promise<void> => {
 }
 
 export const accountExists = (networkId: string, address: string): boolean => {
-  return accounts.get(networkId)?.includes(address) ?? false
+  return accounts.get(networkId)?.includes(web3.utils.toChecksumAddress(address)) ?? false
 }
