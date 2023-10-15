@@ -20,6 +20,6 @@ export const getWebhookEvent = async (networkId: string, transactionHash: string
   return {
     networkId,
     transactionHash,
-    receipt: JSON.parse(atob(response.rows[0].receipt)) as ITransactionReceipt
+    receipt: JSON.parse(response.rows[0].receipt) as ITransactionReceipt
   }
 }
