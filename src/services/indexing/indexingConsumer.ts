@@ -14,6 +14,10 @@ export const bulkCreateIndexingRequests = async (accounts: IAddress[]): Promise<
 }
 
 export const createIndexingRequest = async (networkId: string, address: string): Promise<void> => {
+  if (['4', '5'].includes(networkId)) {
+    return
+  }
+
   const url = `${config.serviceConfig[ServiceNames.RPC_GATEWAY].baseUrl}/api/v1/rpc/${networkId}`
   const web3Provider = new Web3HttpProvider(url, {
     providerOptions: {
