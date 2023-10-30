@@ -14,7 +14,7 @@ export const bulkCreateIndexingRequests = async (accounts: IAddress[]): Promise<
 }
 
 export const createIndexingRequest = async (networkId: string, address: string): Promise<void> => {
-  if (['4', '5'].includes(networkId)) {
+  if (['4', '5'].includes(networkId.toString())) {
     return
   }
 
