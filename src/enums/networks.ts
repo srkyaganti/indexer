@@ -7,5 +7,6 @@ export enum Networks {
   POLYGON_ZKEVM = 'POLYGON_ZKEVM',
   BASE = 'BASE',
   ARBITRUM = 'ARBITRUM',
+  CELO = 'CELO',
   AVALANCHE = 'AVALANCHE',
 }

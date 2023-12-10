@@ -67,6 +67,7 @@ export const config: AppConfig = {
     [Networks.POLYGON_ZKEVM]: '1101',
     [Networks.BASE]: '8453',
     [Networks.ARBITRUM]: '42161',
+    [Networks.CELO]: '42220',
     [Networks.AVALANCHE]: '43114'
   },
   quickNode: {
