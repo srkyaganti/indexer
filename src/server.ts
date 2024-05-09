@@ -8,6 +8,12 @@ const init = async (): Promise<void> => {
   const server = express()
   server.use(bodyParser.json())
 
+  server.use('/health', (req, res) => {
+    res.status(200).send({
+      status: 'ok'
+    })
+  });
+
   // initialize routes
   server.use('/api/v1/indexing', indexerController)
   server.use('*', (req, res) => {
